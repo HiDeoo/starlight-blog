@@ -1,5 +1,11 @@
 # starlight-blog
 
+## 0.31.1
+
+### Patch Changes
+
+- [#241](https://github.com/HiDeoo/starlight-blog/pull/241) [`2f72683`](https://github.com/HiDeoo/starlight-blog/commit/2f726834bd5d057528ca9dd98ccb13a6120310a9) Thanks [@49EHyeon42](https://github.com/49EHyeon42)! - Adds Korean UI translations.
+
 ## 0.31.0
 
 ### Minor Changes
