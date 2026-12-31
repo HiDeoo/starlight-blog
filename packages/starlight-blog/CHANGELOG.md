@@ -1,5 +1,11 @@
 # starlight-blog
 
+## 0.31.2
+
+### Patch Changes
+
+- [#243](https://github.com/HiDeoo/starlight-blog/pull/243) [`20832a8`](https://github.com/HiDeoo/starlight-blog/commit/20832a87d21de6e3325140bb528d953ad4f75753) Thanks [@Paxency](https://github.com/Paxency)! - Fixes broken URLs in the RSS feed for some links, images, videos, and other media.
+
 ## 0.31.1
 
 ### Patch Changes
