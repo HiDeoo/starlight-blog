@@ -132,6 +132,16 @@ describe('transformHTMLForRSS', () => {
       '<img srcset="https://example.com/a.png 1.5x,https://example.com/b.png 200w,https://example.com/c.png 2x">',
     ],
     [
+      'responsive image with a space before the candidate separator',
+      '<img srcset="/a.png 100w 50h,/b.png 200w 100h ,/c.png 300w 150h">',
+      '<img srcset="https://example.com/a.png 100w 50h,https://example.com/b.png 200w 100h ,https://example.com/c.png 300w 150h">',
+    ],
+    [
+      'responsive image with a space before the candidate separator and no descriptor',
+      '<img srcset="/a.png ,/b.png 2x">',
+      '<img srcset="https://example.com/a.png ,https://example.com/b.png 2x">',
+    ],
+    [
       'picture',
       '<picture><source srcset="/a.avif"><img src="/a.png"></picture>',
       '<picture><source srcset="https://example.com/a.avif"><img src="https://example.com/a.png"></picture>',

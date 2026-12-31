@@ -8,9 +8,11 @@ import { remove } from 'unist-util-remove'
 // Matches leading `/` of a path but not a protocol-relative URL, e.g. `//example.com/a.png`.
 const pathLeadingSlashRegex = /^\/(?!\/)/
 
-// Matches leading `/` of each path in a `srcset` attribute, e.g. `/a.png 1x, /b.png 2x`, which is either at the start
-// of the attribute, after a comma and whitespace, or after a descriptor and a comma.
-const srcSetPathLeadingSlashRegex = /(?<=^\s*|,\s+|\s[\d.]+[wx],)\/(?!\/)/g
+// Matches leading `/` of each path in a `srcset` attribute, which is either:
+// - At the start of the attribute, e.g. `/a.png 1x`
+// - After a comma and whitespace, e.g. `/a.png 1x, /b.png 2x`
+// - After whitespace, an optional descriptor, and a comma, e.g. `/a.png 1x,/b.png 2x` or `/a.png ,/b.png 2x`
+const srcSetPathLeadingSlashRegex = /(?<=^\s*|,\s+|\s(?:[\d.]+[whx]\s*)?,)\/(?!\/)/g
 
 export function transformHTMLForRSS(html: string, baseURL: URL) {
   const ast = fromHtml(html)
