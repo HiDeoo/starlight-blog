@@ -5,22 +5,31 @@ import { toString } from 'hast-util-to-string'
 import { is } from 'unist-util-is'
 import { remove } from 'unist-util-remove'
 
+// Matches leading `/` of a path but not a protocol-relative URL, e.g. `//example.com/a.png`.
+const pathLeadingSlashRegex = /^\/(?!\/)/
+
+// Matches leading `/` of each path in a `srcset` attribute, e.g. `/a.png 1x, /b.png 2x`, which is either at the start
+// of the attribute, after a comma and whitespace, or after a descriptor and a comma.
+const srcSetPathLeadingSlashRegex = /(?<=^\s*|,\s+|\s[\d.]+[wx],)\/(?!\/)/g
+
 export function transformHTMLForRSS(html: string, baseURL: URL) {
   const ast = fromHtml(html)
 
   remove(ast, (node) => {
-    // Transform relative paths to absolute URLs, except protocol-relative URLs which are already absolute.
+    // Transform relative paths to absolute URLs.
     if (isElementNode(node)) {
       for (const attribute of ['href', 'poster', 'src'] as const) {
         if (isStringAttribute(node, attribute)) {
-          node.properties[attribute] = node.properties[attribute].replace(/^\/(?!\/)/, () => `${baseURL.origin}/`)
+          node.properties[attribute] = node.properties[attribute].replace(
+            pathLeadingSlashRegex,
+            () => `${baseURL.origin}/`,
+          )
         }
       }
 
-      // A `srcset` attribute can contain multiple paths, e.g. `/a.png 1x, /b.png 2x`.
       if (isStringAttribute(node, 'srcSet')) {
         node.properties['srcSet'] = node.properties['srcSet'].replaceAll(
-          /(?<=^\s*|,\s+|\s[\d.]+[wx],)\/(?!\/)/g,
+          srcSetPathLeadingSlashRegex,
           () => `${baseURL.origin}/`,
         )
       }
