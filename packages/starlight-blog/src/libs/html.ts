@@ -5,20 +5,36 @@ import { toString } from 'hast-util-to-string'
 import { is } from 'unist-util-is'
 import { remove } from 'unist-util-remove'
 
-import { stripTrailingSlash } from './path'
+// Matches leading `/` of a path but not a protocol-relative URL, e.g. `//example.com/a.png`.
+const pathLeadingSlashRegex = /^\/(?!\/)/
+
+// Matches leading `/` of each path in a `srcset` attribute, which is either:
+// - At the start of the attribute, e.g. `/a.png 1x`
+// - After a comma and whitespace, e.g. `/a.png 1x, /b.png 2x`
+// - After whitespace, an optional descriptor, and a comma, e.g. `/a.png 1x,/b.png 2x` or `/a.png ,/b.png 2x`
+const srcSetPathLeadingSlashRegex = /(?<=^\s*|,\s+|\s(?:[\d.]+[whx]\s*)?,)\/(?!\/)/g
 
 export function transformHTMLForRSS(html: string, baseURL: URL) {
   const ast = fromHtml(html)
 
   remove(ast, (node) => {
-    // Transform link with relative path to absolute URL.
-    if (isElement(node, 'a') && isStringAttribute(node, 'href') && node.properties['href'].startsWith('/')) {
-      node.properties['href'] = stripTrailingSlash(baseURL.href) + node.properties['href']
-    }
+    // Transform relative paths to absolute URLs.
+    if (isElementNode(node)) {
+      for (const attribute of ['href', 'poster', 'src'] as const) {
+        if (isStringAttribute(node, attribute)) {
+          node.properties[attribute] = node.properties[attribute].replace(
+            pathLeadingSlashRegex,
+            () => `${baseURL.origin}/`,
+          )
+        }
+      }
 
-    // Transform image with relative path to absolute URL.
-    if (isElement(node, 'img') && isStringAttribute(node, 'src') && node.properties['src'].startsWith('/')) {
-      node.properties['src'] = stripTrailingSlash(baseURL.href) + node.properties['src']
+      if (isStringAttribute(node, 'srcSet')) {
+        node.properties['srcSet'] = node.properties['srcSet'].replaceAll(
+          srcSetPathLeadingSlashRegex,
+          () => `${baseURL.origin}/`,
+        )
+      }
     }
 
     // Removals based on class names and attributes should be done before cleaning up some attributes.
